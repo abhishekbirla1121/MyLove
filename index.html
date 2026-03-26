@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Love 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #ff2d6f;
+    --pink: #ff6b9d;
+    --blush: #ffd6e7;
+    --gold: #f9c74f;
+    --deep: #1a0010;
+    --midnight: #0d0008;
+    --magenta: #c9184a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: radial-gradient(ellipse at center, #2d0020 0%, #0d0008 60%, #000 100%);
+    min-height: 100vh;
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 20px; height: 20px;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    font-size: 20px;
+    transition: transform 0.1s;
+  }
+
+  /* === CANVAS for 3D hearts === */
+  #heartCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* === STAR PARTICLES === */
+  .stars {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle var(--d) ease-in-out infinite;
+    opacity: 0;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 0.8; transform: scale(1.5); }
+  }
+
+  /* === MAIN LAYOUT === */
+  .page {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px 120px;
+  }
+
+  /* === FLOATING PETALS === */
+  .petal {
+    position: fixed;
+    font-size: 12px;
+    opacity: 0;
+    animation: petalFall linear infinite;
+    pointer-events: none;
+    z-index: 2;
+    filter: blur(0.3px);
+  }
+
+  @keyframes petalFall {
+    0%   { opacity: 0; transform: translateY(-20px) rotate(0deg) scale(0.5); }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.5; }
+    100% { opacity: 0; transform: translateY(100vh) rotate(720deg) scale(1.2); }
+  }
+
+  /* === HEADER === */
+  .header {
+    text-align: center;
+    margin-bottom: 50px;
+    perspective: 1000px;
+  }
+
+  .title-main {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(60px, 12vw, 110px);
+    background: linear-gradient(135deg, #ff6b9d 0%, #f9c74f 40%, #ff2d6f 70%, #ffd6e7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    animation: titleFloat 4s ease-in-out infinite, titleGlow 3s ease-in-out infinite;
+    display: block;
+    line-height: 1;
+    filter: drop-shadow(0 0 30px rgba(255, 45, 111, 0.6));
+  }
+
+  @keyframes titleFloat {
+    0%, 100% { transform: translateY(0px) rotateX(0deg); }
+    50% { transform: translateY(-15px) rotateX(5deg); }
+  }
+
+  @keyframes titleGlow {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(255,107,157,0.5)) drop-shadow(0 0 60px rgba(255,45,111,0.3)); }
+    50% { filter: drop-shadow(0 0 40px rgba(249,199,79,0.7)) drop-shadow(0 0 80px rgba(255,45,111,0.5)); }
+  }
+
+  .title-sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(18px, 3vw, 28px);
+    color: var(--blush);
+    letter-spacing: 6px;
+    margin-top: 10px;
+    opacity: 0;
+    animation: fadeUp 1.5s ease forwards 0.8s;
+    text-shadow: 0 0 20px rgba(255,214,231,0.5);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === 3D CARD === */
+  .card-wrap {
+    perspective: 1200px;
+    margin: 30px 0;
+  }
+
+  .card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.07) 0%, rgba(255,45,111,0.08) 50%, rgba(255,255,255,0.04) 100%);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,107,157,0.3);
+    border-radius: 30px;
+    padding: 50px 60px;
+    max-width: 700px;
+    width: 90vw;
+    text-align: center;
+    box-shadow:
+      0 0 60px rgba(255,45,111,0.15),
+      0 30px 80px rgba(0,0,0,0.5),
+      inset 0 1px 0 rgba(255,255,255,0.1),
+      inset 0 -1px 0 rgba(255,45,111,0.1);
+    animation: cardFloat 6s ease-in-out infinite;
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.05) 50%, transparent 70%);
+    animation: shimmer 4s ease-in-out infinite;
+    border-radius: 30px;
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%) skewX(-15deg); }
+    100% { transform: translateX(200%) skewX(-15deg); }
+  }
+
+  @keyframes cardFloat {
+    0%, 100% { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
+    25% { transform: translateY(-8px) rotateX(1deg) rotateY(-1deg); }
+    75% { transform: translateY(-4px) rotateX(-1deg) rotateY(1deg); }
+  }
+
+  .heart-icon {
+    font-size: 50px;
+    display: block;
+    animation: heartBeat 1.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 15px rgba(255,45,111,0.8));
+    margin-bottom: 15px;
+  }
+
+  @keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.2); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.15); }
+    56% { transform: scale(1); }
+  }
+
+  .quote {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(32px, 5vw, 52px);
+    color: var(--blush);
+    line-height: 1.4;
+    margin: 10px 0 20px;
+    text-shadow: 0 0 30px rgba(255,107,157,0.4);
+  }
+
+  .quote-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(15px, 2vw, 20px);
+    color: rgba(255,214,231,0.85);
+    line-height: 1.9;
+    letter-spacing: 0.5px;
+  }
+
+  .divider {
+    margin: 25px auto;
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--rose), transparent);
+    position: relative;
+  }
+
+  .divider::after {
+    content: '♥';
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--rose);
+    font-size: 14px;
+    background: transparent;
+  }
+
+  /* === MESSAGE CARDS ROW === */
+  .messages-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 30px 0;
+    max-width: 900px;
+  }
+
+  .msg-card {
+    background: linear-gradient(135deg, rgba(255,45,111,0.1) 0%, rgba(255,107,157,0.06) 100%);
+    border: 1px solid rgba(255,107,157,0.2);
+    border-radius: 20px;
+    padding: 30px 25px;
+    width: 240px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3), 0 0 20px rgba(255,45,111,0.08);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+    animation: floatCard var(--fd) ease-in-out infinite;
+    transform-style: preserve-3d;
+  }
+
+  .msg-card:hover {
+    transform: translateY(-10px) rotateY(5deg) scale(1.03);
+    box-shadow: 0 20px 60px rgba(255,45,111,0.25), 0 0 40px rgba(255,107,157,0.15);
+  }
+
+  @keyframes floatCard {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .msg-icon {
+    font-size: 36px;
+    display: block;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 0 10px rgba(255,107,157,0.6));
+  }
+
+  .msg-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: 26px;
+    color: var(--pink);
+    margin-bottom: 8px;
+  }
+
+  .msg-text {
+    font-size: 13.5px;
+    color: rgba(255,214,231,0.75);
+    line-height: 1.7;
+    font-style: italic;
+  }
+
+  /* === LOVE COUNTER === */
+  .counter-wrap {
+    margin: 20px 0 40px;
+    text-align: center;
+  }
+
+  .counter-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: rgba(255,214,231,0.6);
+    font-size: 16px;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+  }
+
+  .counter-digits {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 48px);
+    background: linear-gradient(135deg, #ff6b9d, #f9c74f, #ff2d6f);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 20px rgba(255,107,157,0.4));
+  }
+
+  /* === PANDA === */
+  .panda-wrap {
+    position: fixed;
+    bottom: 0;
+    right: 30px;
+    z-index: 100;
+    animation: pandaBob 3s ease-in-out infinite;
+    cursor: none;
+  }
+
+  @keyframes pandaBob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-12px) rotate(-2deg); }
+    75% { transform: translateY(-6px) rotate(2deg); }
+  }
+
+  .panda-wrap:hover .panda-svg { filter: drop-shadow(0 0 25px rgba(255,107,157,0.9)); }
+  .panda-wrap:hover .panda-bubble { opacity: 1; transform: scale(1) translateY(-5px); }
+
+  .panda-svg {
+    width: 160px;
+    filter: drop-shadow(0 0 15px rgba(255,107,157,0.5)) drop-shadow(0 10px 30px rgba(0,0,0,0.4));
+    transition: filter 0.3s;
+  }
+
+  .panda-bubble {
+    position: absolute;
+    bottom: 170px;
+    right: 10px;
+    background: linear-gradient(135deg, rgba(255,45,111,0.9), rgba(201,24,74,0.9));
+    color: white;
+    padding: 12px 18px;
+    border-radius: 20px 20px 5px 20px;
+    font-family: 'Great Vibes', cursive;
+    font-size: 20px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: scale(0.8) translateY(10px);
+    transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 5px 25px rgba(255,45,111,0.4);
+  }
+
+  /* === BOTTOM RIBBON === */
+  .ribbon {
+    position: fixed;
+    bottom: 0; left: 0;
+    width: 100%;
+    background: linear-gradient(to right, transparent, rgba(255,45,111,0.08), transparent);
+    border-top: 1px solid rgba(255,107,157,0.15);
+    padding: 14px 0;
+    text-align: center;
+    z-index: 50;
+    backdrop-filter: blur(10px);
+  }
+
+  .ribbon-text {
+    font-family: 'Great Vibes', cursive;
+    font-size: 22px;
+    color: rgba(255,107,157,0.8);
+    animation: ribbonScroll 20s linear infinite;
+    white-space: nowrap;
+    display: inline-block;
+  }
+
+  @keyframes ribbonScroll {
+    from { transform: translateX(100vw); }
+    to { transform: translateX(-100%); }
+  }
+
+  /* === SPARKLING GEMS === */
+  .gem {
+    position: fixed;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 10px var(--gold), 0 0 20px rgba(249,199,79,0.5);
+    animation: gemFloat var(--gd) ease-in-out infinite;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  @keyframes gemFloat {
+    0%, 100% { opacity: 0; transform: translate(0,0) scale(0); }
+    30% { opacity: 1; transform: translate(var(--gx), var(--gy)) scale(1); }
+    70% { opacity: 0.6; transform: translate(calc(var(--gx)*1.5), calc(var(--gy)*1.5)) scale(0.7); }
+    100% { opacity: 0; transform: translate(calc(var(--gx)*2), calc(var(--gy)*2)) scale(0); }
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 600px) {
+    .card { padding: 35px 25px; }
+    .panda-wrap { right: 10px; }
+    .panda-svg { width: 120px; }
+    .messages-row { gap: 15px; }
+    .msg-card { width: 200px; padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="heartCanvas"></canvas>
+<div class="stars" id="stars"></div>
+<div class="cursor" id="cursor">💕</div>
+
+<!-- Petals -->
+<div id="petals"></div>
+
+<!-- Gems -->
+<div id="gems"></div>
+
+<!-- MAIN PAGE -->
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <span class="title-main">You are My Everything</span>
+    <div class="title-sub">✦ A Love Letter Just For You ✦</div>
+  </div>
+
+  <!-- Main Card -->
+  <div class="card-wrap">
+    <div class="card" id="mainCard">
+      <span class="heart-icon">💖</span>
+      <div class="quote">"My heart found its home the day it found you…"</div>
+      <div class="divider"></div>
+      <p class="quote-body">
+        You are not just my girlfriend — you are my warmth on cold days,
+        my laughter in silent rooms, my reason to smile before I even open my eyes.
+        Every moment with you feels like the universe saying,
+        <em>"this is what love was always meant to be."</em>
+        You make ordinary days feel like poetry,
+        and I never want to stop writing it with you. 🌹
+      </p>
+    </div>
+  </div>
+
+  <!-- Message Cards -->
+  <div class="messages-row">
+    <div class="msg-card" style="--fd: 5s">
+      <span class="msg-icon">🌹</span>
+      <div class="msg-title">My Rose</div>
+      <p class="msg-text">In a garden full of flowers, I'd still choose you every single time. You bloom in ways that leave me breathless.</p>
+    </div>
+    <div class="msg-card" style="--fd: 6.5s">
+      <span class="msg-icon">✨</span>
+      <div class="msg-title">My Star</div>
+      <p class="msg-text">You outshine every star I've ever gazed at. You are the constellation I navigate my entire life by.</p>
+    </div>
+    <div class="msg-card" style="--fd: 4s">
+      <span class="msg-icon">🫶</span>
+      <div class="msg-title">My Soul</div>
+      <p class="msg-text">If souls have memories, I'm sure mine has loved yours across lifetimes — and will love it across many more.</p>
+    </div>
+  </div>
+
+  <!-- Counter -->
+  <div class="counter-wrap">
+    <div class="counter-label">♥ My heart has beaten for you ♥</div>
+    <div class="counter-digits" id="counter">0 times today</div>
+  </div>
+
+</div>
+
+<!-- Ribbon -->
+<div class="ribbon">
+  <span class="ribbon-text">
+    💕 You are my forever &nbsp;&nbsp;✨ My love for you knows no distance &nbsp;&nbsp;🌹 Every heartbeat is yours &nbsp;&nbsp;💖 My darling, my dearest, my everything &nbsp;&nbsp;🦋 With you, I am home &nbsp;&nbsp;💕 You are my forever &nbsp;&nbsp;✨ My love for you knows no distance &nbsp;&nbsp;🌹 Every heartbeat is yours
+  </span>
+</div>
+
+<!-- PANDA -->
+<div class="panda-wrap" id="panda">
+  <div class="panda-bubble">I love you! 🌸</div>
+  <svg class="panda-svg" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body -->
+    <ellipse cx="100" cy="175" rx="60" ry="65" fill="#f5f5f5"/>
+    <!-- Body shading -->
+    <ellipse cx="100" cy="185" rx="45" ry="50" fill="#ebebeb" opacity="0.5"/>
+    <!-- Left ear patch -->
+    <ellipse cx="52" cy="82" rx="28" ry="28" fill="#222"/>
+    <!-- Right ear patch -->
+    <ellipse cx="148" cy="82" rx="28" ry="28" fill="#222"/>
+    <!-- Head -->
+    <ellipse cx="100" cy="110" rx="58" ry="54" fill="#f5f5f5"/>
+    <!-- Eye patches -->
+    <ellipse cx="80" cy="105" rx="17" ry="15" fill="#222"/>
+    <ellipse cx="120" cy="105" rx="17" ry="15" fill="#222"/>
+    <!-- Eyes shine -->
+    <circle cx="76" cy="100" r="6" fill="white"/>
+    <circle cx="116" cy="100" r="6" fill="white"/>
+    <circle cx="74" cy="98" r="3" fill="#111"/>
+    <circle cx="114" cy="98" r="3" fill="#111"/>
+    <!-- Eye sparkle -->
+    <circle cx="77" cy="96" r="1.5" fill="white" opacity="0.9"/>
+    <circle cx="117" cy="96" r="1.5" fill="white" opacity="0.9"/>
+    <!-- Nose -->
+    <ellipse cx="100" cy="122" rx="10" ry="7" fill="#ffb3c6"/>
+    <!-- Nostrils -->
+    <circle cx="96" cy="123" r="2.5" fill="#d63068"/>
+    <circle cx="104" cy="123" r="2.5" fill="#d63068"/>
+    <!-- Mouth smile -->
+    <path d="M88 133 Q100 145 112 133" stroke="#d63068" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- Cheek blush -->
+    <ellipse cx="72" cy="127" rx="10" ry="6" fill="#ff8fab" opacity="0.45"/>
+    <ellipse cx="128" cy="127" rx="10" ry="6" fill="#ff8fab" opacity="0.45"/>
+    <!-- Left arm (normal) -->
+    <ellipse cx="48" cy="170" rx="18" ry="32" fill="#222" transform="rotate(-15 48 170)"/>
+    <!-- Right arm (holding heart) -->
+    <ellipse cx="152" cy="165" rx="18" ry="32" fill="#222" transform="rotate(20 152 165)"/>
+    <!-- Paws -->
+    <ellipse cx="42" cy="197" rx="16" ry="10" fill="#333"/>
+    <ellipse cx="162" cy="190" rx="16" ry="10" fill="#333" transform="rotate(20 162 190)"/>
+    <!-- Belly patch -->
+    <ellipse cx="100" cy="185" rx="35" ry="38" fill="white" opacity="0.6"/>
+    <!-- HEART in hand -->
+    <g transform="translate(158, 148) rotate(-10)">
+      <!-- 3D heart effect -->
+      <path d="M0,-14 C-18,-14 -22,8 0,22 C22,8 18,-14 0,-14 Z" fill="#ff2d6f"/>
+      <path d="M-3,-12 C-15,-12 -18,6 -3,18" stroke="#ff6b9d" stroke-width="3" fill="none" opacity="0.6" stroke-linecap="round"/>
+      <path d="M0,-14 C-18,-14 -22,8 0,22 C22,8 18,-14 0,-14 Z" fill="none" stroke="#ff8fab" stroke-width="1.5" opacity="0.7"/>
+      <!-- Heart glow -->
+      <path d="M0,-14 C-18,-14 -22,8 0,22 C22,8 18,-14 0,-14 Z" fill="#ff6b9d" opacity="0.3">
+        <animate attributeName="opacity" values="0.3;0.7;0.3" dur="1.5s" repeatCount="indefinite"/>
+      </path>
+    </g>
+    <!-- Sparkles near heart -->
+    <text x="170" y="132" font-size="10" fill="#f9c74f" opacity="0.8">✦</text>
+    <text x="180" y="155" font-size="8" fill="#ff6b9d" opacity="0.7">✦</text>
+  </svg>
+</div>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+
+// Stars
+const starsDiv = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.left = Math.random() * 100 + '%';
+  s.style.top = Math.random() * 100 + '%';
+  s.style.setProperty('--d', (2 + Math.random() * 5) + 's');
+  s.style.animationDelay = (Math.random() * 5) + 's';
+  s.style.width = s.style.height = (1 + Math.random() * 2.5) + 'px';
+  starsDiv.appendChild(s);
+}
+
+// Petals
+const petalsDiv = document.getElementById('petals');
+const petalEmojis = ['🌸', '🌺', '🌷', '✿', '❀'];
+for (let i = 0; i < 20; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+  p.style.left = Math.random() * 100 + '%';
+  p.style.top = '-20px';
+  p.style.fontSize = (10 + Math.random() * 12) + 'px';
+  const dur = 8 + Math.random() * 12;
+  p.style.animationDuration = dur + 's';
+  p.style.animationDelay = (Math.random() * 15) + 's';
+  petalsDiv.appendChild(p);
+}
+
+// Gold gems
+const gemsDiv = document.getElementById('gems');
+for (let i = 0; i < 15; i++) {
+  const g = document.createElement('div');
+  g.className = 'gem';
+  g.style.left = (10 + Math.random() * 80) + '%';
+  g.style.top = (10 + Math.random() * 80) + '%';
+  g.style.setProperty('--gd', (3 + Math.random() * 5) + 's');
+  g.style.setProperty('--gx', (Math.random() * 80 - 40) + 'px');
+  g.style.setProperty('--gy', (Math.random() * 80 - 40) + 'px');
+  g.style.animationDelay = (Math.random() * 6) + 's';
+  gemsDiv.appendChild(g);
+}
+
+// Counter (heartbeats)
+function updateCounter() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const seconds = (now - start) / 1000;
+  const beats = Math.floor(seconds * 1.17); // avg 70 bpm
+  document.getElementById('counter').textContent = beats.toLocaleString() + ' times today';
+}
+updateCounter();
+setInterval(updateCounter, 860);
+
+// 3D Falling Hearts Canvas
+const canvas = document.getElementById('heartCanvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// Heart path function
+function drawHeart3D(ctx, x, y, size, color, shadow, rotation, opacity) {
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+
+  // Shadow/depth
+  ctx.beginPath();
+  ctx.moveTo(0, -size * 0.3);
+  ctx.bezierCurveTo(size * 0.5, -size * 0.9, size * 1.0, -size * 0.1, 0, size * 0.8);
+  ctx.bezierCurveTo(-size * 1.0, -size * 0.1, -size * 0.5, -size * 0.9, 0, -size * 0.3);
+  ctx.fillStyle = shadow;
+  ctx.fill();
+  ctx.translate(2, -2);
+
+  // Main heart
+  ctx.beginPath();
+  ctx.moveTo(0, -size * 0.3);
+  ctx.bezierCurveTo(size * 0.5, -size * 0.9, size * 1.0, -size * 0.1, 0, size * 0.8);
+  ctx.bezierCurveTo(-size * 1.0, -size * 0.1, -size * 0.5, -size * 0.9, 0, -size * 0.3);
+  ctx.fillStyle = color;
+  ctx.fill();
+
+  // Highlight
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.15, -size * 0.5);
+  ctx.bezierCurveTo(-size * 0.05, -size * 0.75, -size * 0.4, -size * 0.65, -size * 0.35, -size * 0.35);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// Hearts array
+const hearts = [];
+const colors = [
+  ['#ff2d6f','#c9184a'],
+  ['#ff6b9d','#d63068'],
+  ['#ff8fab','#e05580'],
+  ['#f9c74f','#d4a017'],
+  ['#ffd6e7','#ff6b9d'],
+];
+
+for (let i = 0; i < 55; i++) {
+  const c = colors[Math.floor(Math.random() * colors.length)];
+  hearts.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight - window.innerHeight,
+    size: 6 + Math.random() * 18,
+    speed: 0.6 + Math.random() * 1.8,
+    drift: (Math.random() - 0.5) * 0.8,
+    rotation: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.025,
+    opacity: 0.4 + Math.random() * 0.6,
+    color: c[0],
+    shadow: c[1],
+    wobble: Math.random() * Math.PI * 2,
+    wobbleSpeed: 0.015 + Math.random() * 0.02,
+  });
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  hearts.forEach(h => {
+    h.y += h.speed;
+    h.x += Math.sin(h.wobble) * 0.6 + h.drift;
+    h.wobble += h.wobbleSpeed;
+    h.rotation += h.rotSpeed;
+
+    if (h.y > canvas.height + 40) {
+      h.y = -40;
+      h.x = Math.random() * canvas.width;
+    }
+
+    drawHeart3D(ctx, h.x, h.y, h.size, h.color, h.shadow, h.rotation, h.opacity);
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+// 3D card mouse tilt
+const card = document.getElementById('mainCard');
+card.addEventListener('mousemove', e => {
+  const r = card.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  const dx = (e.clientX - cx) / (r.width / 2);
+  const dy = (e.clientY - cy) / (r.height / 2);
+  card.style.transform = `rotateX(${-dy * 10}deg) rotateY(${dx * 10}deg) translateY(-5px)`;
+});
+card.addEventListener('mouseleave', () => {
+  card.style.transform = '';
+});
+
+// Click burst hearts
+document.addEventListener('click', e => {
+  for (let i = 0; i < 8; i++) {
+    const h = document.createElement('div');
+    h.style.cssText = `
+      position:fixed;left:${e.clientX}px;top:${e.clientY}px;
+      font-size:${14+Math.random()*18}px;pointer-events:none;z-index:9000;
+      animation:burstHeart 1.2s ease-out forwards;
+      --bx:${(Math.random()-0.5)*120}px;--by:${-40-Math.random()*80}px;
+    `;
+    h.textContent = ['💕','💖','💗','💓','🌸'][Math.floor(Math.random()*5)];
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1300);
+  }
+});
+
+const style = document.createElement('style');
+style.textContent = `
+@keyframes burstHeart {
+  0%   { opacity:1; transform:translate(0,0) scale(0.5) rotate(0deg); }
+  100% { opacity:0; transform:translate(var(--bx),var(--by)) scale(1.5) rotate(45deg); }
+}`;
+document.head.appendChild(style);
+
+// Panda show bubble on hover
+const panda = document.getElementById('panda');
+panda.addEventListener('mouseenter', () => {
+  panda.querySelector('.panda-bubble').style.opacity = '1';
+  panda.querySelector('.panda-bubble').style.transform = 'scale(1) translateY(-5px)';
+});
+panda.addEventListener('mouseleave', () => {
+  panda.querySelector('.panda-bubble').style.opacity = '0';
+  panda.querySelector('.panda-bubble').style.transform = 'scale(0.8) translateY(10px)';
+});
+</script>
+</body>
+</html>
